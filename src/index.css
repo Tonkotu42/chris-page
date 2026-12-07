@@ -1213,3 +1213,36 @@ a {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+
+.one-button-page {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+}
+
+@keyframes one-button-ripple {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.one-button-ripple-press {
+  animation: one-button-ripple 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.one-button-ripple-arp {
+  animation: one-button-ripple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .one-button-ripple-press,
+  .one-button-ripple-arp {
+    animation: none;
+    opacity: 0;
+  }
+}
+

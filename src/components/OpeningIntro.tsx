@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Volume2, VolumeX } from 'lucide-react';
 import { startupAudio } from '../utils/audio';
 import { initialCassettes } from '../lib/musicCatalog';
 import './OpeningIntro.css';
@@ -8,24 +8,60 @@ interface OpeningIntroProps {
   onComplete: () => void;
 }
 
+type IntroPhase = 'warning' | 'warning-exiting' | 'opening';
+
 const BEAT_MS = 60_000 / 145;
+const WARNING_EXIT_MS = 180;
 const INTRO_STYLE: React.CSSProperties & { '--opening-beat': string } = {
   '--opening-beat': `${BEAT_MS}ms`,
 };
 
 export const OpeningIntro: React.FC<OpeningIntroProps> = ({ onComplete }) => {
+  const [phase, setPhase] = useState<IntroPhase>('warning');
   const [isMuted, setIsMuted] = useState(startupAudio.getMuted());
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
+  const warningAcceptedRef = useRef(false);
+  const openingReadyAtRef = useRef(0);
   const timerRef = useRef<number | null>(null);
+  const warningTimerRef = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    if (warningTimerRef.current !== null) window.clearTimeout(warningTimerRef.current);
   }, []);
 
+  const handleConfirmWarning = (enterMuted: boolean) => {
+    if (warningAcceptedRef.current) return;
+    warningAcceptedRef.current = true;
+    setIsMuted(enterMuted);
+    startupAudio.setMuted(enterMuted);
+    setPhase('warning-exiting');
+    warningTimerRef.current = window.setTimeout(() => {
+      openingReadyAtRef.current = performance.now() + 140;
+      setPhase('opening');
+    }, WARNING_EXIT_MS);
+  };
+
+  useEffect(() => {
+    if (phase !== 'warning') return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const activeId = document.activeElement?.id;
+      if (activeId === 'sound-warning-mute-btn') return;
+      event.preventDefault();
+      handleConfirmWarning(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [phase]);
+
   const handleEnter = (x: number, y: number) => {
-    if (startedRef.current) return;
+    if (phase !== 'opening' || startedRef.current) return;
+    if (performance.now() < openingReadyAtRef.current) return;
     startedRef.current = true;
     void startupAudio.playStartupSound();
 
@@ -69,11 +105,81 @@ export const OpeningIntro: React.FC<OpeningIntroProps> = ({ onComplete }) => {
     if (event.detail === 0) handleEnter(window.innerWidth / 2, window.innerHeight / 2);
   };
 
+  if (phase !== 'opening') {
+    return (
+      <div
+        id="sound-warning-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sound-warning-title"
+        aria-describedby="sound-warning-desc"
+        className={`opening-warning${phase === 'warning-exiting' ? ' opening-warning-exiting' : ''}`}
+        onClick={() => handleConfirmWarning(false)}
+      >
+        <div className="opening-warning-backdrop" aria-hidden="true" />
+        <div
+          className="opening-warning-card"
+          onClick={(event) => {
+            event.stopPropagation();
+            handleConfirmWarning(false);
+          }}
+        >
+          <div className="opening-warning-header">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <span>WARNING : SOUND OPENING</span>
+          </div>
+
+          <h1 id="sound-warning-title" className="opening-warning-title">
+            THERE IS SOUND IN THIS OPENING
+          </h1>
+
+          <p id="sound-warning-desc" className="opening-warning-desc">
+            オープニング演出で音声が再生されます。<br />
+            音量をご確認のうえ、タッチしてOKを押してください。
+          </p>
+
+          <div className="opening-warning-actions">
+            <button
+              id="sound-warning-ok-btn"
+              type="button"
+              className="opening-warning-ok"
+              disabled={phase === 'warning-exiting'}
+              onClick={(event) => {
+                event.stopPropagation();
+                handleConfirmWarning(false);
+              }}
+            >
+              <Volume2 size={18} aria-hidden="true" />
+              <span>OK</span>
+              <span className="opening-warning-ok-arrow" aria-hidden="true">-&gt;</span>
+            </button>
+
+            <button
+              id="sound-warning-mute-btn"
+              type="button"
+              className="opening-warning-mute"
+              disabled={phase === 'warning-exiting'}
+              onClick={(event) => {
+                event.stopPropagation();
+                handleConfirmWarning(true);
+              }}
+            >
+              <VolumeX size={15} aria-hidden="true" />
+              <span>ミュートで進む</span>
+            </button>
+          </div>
+
+          <p className="opening-warning-hint">TAP ANYWHERE TO CONTINUE</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={overlayRef}
       id="opening-intro-overlay"
-      className={`opening-intro${origin ? ' opening-intro-running' : ''}`}
+      className={`opening-intro opening-intro-entered${origin ? ' opening-intro-running' : ''}`}
       style={INTRO_STYLE}
     >
       {['top', 'bottom'].map((part) => (

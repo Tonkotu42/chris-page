@@ -1,3 +1,196 @@
+.opening-warning {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #050505;
+  color: #fff;
+  font-family: "DotGothic16", monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.opening-warning-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(255, 255, 255, 0.03) 2px 4px);
+  pointer-events: none;
+}
+
+.opening-warning-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  padding: clamp(24px, 5vw, 36px);
+  border: 2px solid #fff;
+  background: #050505;
+  box-shadow: 7px 7px 0 #00ff66;
+  text-align: center;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+}
+
+.opening-warning-card::before,
+.opening-warning-card::after {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  content: "";
+  pointer-events: none;
+}
+
+.opening-warning-card::before {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid #00ff66;
+  border-left: 2px solid #00ff66;
+}
+
+.opening-warning-card::after {
+  right: 6px;
+  bottom: 6px;
+  border-right: 2px solid #00ff66;
+  border-bottom: 2px solid #00ff66;
+}
+
+.opening-warning-exiting .opening-warning-card {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.opening-warning-header {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #00ff66;
+  color: #050505;
+  font: 700 clamp(11px, 2vw, 13px) "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: 0.08em;
+}
+
+.opening-warning-title {
+  margin: 22px 0 0;
+  color: #fff;
+  font: 700 clamp(1.15rem, 3.4vw, 1.65rem) / 1.35 "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+.opening-warning-desc {
+  margin: 14px 0 0;
+  color: #cfcfcf;
+  font-size: clamp(0.84rem, 2.2vw, 0.94rem);
+  line-height: 1.75;
+}
+
+.opening-warning-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.opening-warning-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: min(100%, 240px);
+  min-height: 50px;
+  padding: 12px 26px;
+  border: 3px solid #fff;
+  background: #fff;
+  box-shadow: 4px 4px 0 #00ff66;
+  color: #050505;
+  font: 700 clamp(13px, 2.4vw, 15px) "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.opening-warning-ok:hover,
+.opening-warning-ok:focus-visible {
+  border-color: #00ff66;
+  background: #00ff66;
+  color: #050505;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.opening-warning-ok:active {
+  transform: translate(2px, 2px);
+}
+
+.opening-warning-ok-arrow {
+  animation: opening-arrow-blink 800ms steps(2, end) infinite;
+}
+
+.opening-warning-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #525252;
+  background: transparent;
+  color: #bdbdbd;
+  font: 400 12px "DotGothic16", monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.opening-warning-mute:hover,
+.opening-warning-mute:focus-visible {
+  border-color: #fff;
+  color: #fff;
+  outline: 2px solid #00ff66;
+  outline-offset: 2px;
+}
+
+.opening-warning-hint {
+  margin: 22px 0 0;
+  color: #8a8a8a;
+  font: 400 11px "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: 0.12em;
+}
+
+.opening-intro-entered .opening-stage,
+.opening-intro-entered .opening-sound-control {
+  animation: opening-stage-reveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes opening-stage-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-warning-card,
+  .opening-warning-ok,
+  .opening-warning-ok-arrow,
+  .opening-intro-entered .opening-stage,
+  .opening-intro-entered .opening-sound-control {
+    animation: none;
+    transition: none;
+  }
+}
+
 .opening-intro {
   position: fixed;
   inset: 0;
